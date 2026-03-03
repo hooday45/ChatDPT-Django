@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Analytics | ChatDPT{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Analytics</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Back</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Total entries</div>
+                <div class="display-6">{{ total_entries }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Average stress (all time)</div>
+                <div class="display-6">{{ avg_all|default:"—" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-2">Stress trend (last 30 days)</h2>
+                <canvas id="trendChart" height="90"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-2">Stress distribution</h2>
+                <canvas id="distChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-2">Entries per day (last 14 days)</h2>
+                <canvas id="countChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    async function loadTrend() {
+        const res = await fetch("{% url 'stress_series' %}?days=30");
+        const data = await res.json();
+
+        new Chart(document.getElementById("trendChart"), {
+            type: "line",
+            data: {
+                labels: data.labels,
+                datasets: [{ label: "Stress (1–10)", data: data.values, tension: 0.25 }]
+            },
+            options: { scales: { y: { min: 1, max: 10, ticks: { stepSize: 1 } } } }
+        });
+    }
+
+    function loadDistribution() {
+        new Chart(document.getElementById("distChart"), {
+            type: "bar",
+            data: {
+                labels: {{ distribution_labels|safe }},
+                datasets: [{ label: "Entries", data: {{ distribution_values|safe }} }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    function loadCounts() {
+        new Chart(document.getElementById("countChart"), {
+            type: "bar",
+            data: {
+                labels: {{ per_day_labels|safe }},
+                datasets: [{ label: "Entries", data: {{ per_day_counts|safe }} }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    loadTrend();
+    loadDistribution();
+    loadCounts();
+</script>
+{% endblock %}

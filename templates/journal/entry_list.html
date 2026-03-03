@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Entries | ChatDPT{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">My Entries</h1>
+    <a class="btn btn-primary" href="{% url 'entry_new' %}">New Entry</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if entries %}
+            <div class="list-group">
+                {% for e in entries %}
+                    <a
+                        href="{% url 'entry_detail' e.pk %}"
+                        class="list-group-item list-group-item-action text-reset"
+                    >
+                        <div class="d-flex justify-content-between align-items-start">
+                            <strong class="text-dark">{{ e.created_at|date:"M d, Y • g:i A" }}</strong>
+                            <span class="badge text-bg-secondary">Stress: {{ e.stress }}</span>
+                        </div>
+
+                        <div class="text-muted mt-2" style="white-space: pre-wrap;">
+                            {{ e.text|truncatechars:250 }}
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No entries yet. Write your first one!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

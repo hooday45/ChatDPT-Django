@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ChatDPT{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Total entries</div>
+                <div class="display-6">{{ total_entries }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Avg stress (7 days)</div>
+                <div class="display-6">{{ avg_week|default:"—" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Avg stress (30 days)</div>
+                <div class="display-6">{{ avg_month|default:"—" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-2">Next step</h2>
+                <p class="text-muted mb-0">We’ll add a stress trend chart here (last 14/30 days).</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 m-0">Stress trend (last 30 days)</h2>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'analytics' %}">More</a>
+                </div>
+
+                <canvas id="stressChart" height="90"></canvas>
+
+                <div class="text-muted small mt-2">
+                    If you only have a few entries, the chart might look sparse. That’s normal.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    async function loadStressChart() {
+        const res = await fetch("{% url 'stress_series' %}?days=30");
+        const data = await res.json();
+
+        const ctx = document.getElementById("stressChart");
+        new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: "Stress (1–10)",
+                    data: data.values,
+                    tension: 0.25
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { min: 1, max: 10, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    }
+    loadStressChart();
+</script>
+{% endblock %}

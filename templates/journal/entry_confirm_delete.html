@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Delete Entry | ChatDPT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h1 class="h5 text-danger mb-2">Delete this entry?</h1>
+                <p class="text-muted mb-3">
+                    This can’t be undone.
+                </p>
+
+                <div class="p-3 bg-light rounded mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ entry.created_at|date:"M d, Y • g:i A" }}</strong>
+                        <span class="badge text-bg-secondary">Stress: {{ entry.stress }}</span>
+                    </div>
+                    <div class="mt-2 text-muted" style="white-space: pre-wrap;">{{ entry.text|truncatechars:300 }}</div>
+                </div>
+
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <a class="btn btn-outline-secondary" href="{% url 'entry_detail' entry.pk %}">Cancel</a>
+                    <button class="btn btn-danger" type="submit">Yes, delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

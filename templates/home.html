@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Home | ChatDPT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h3 mb-3">Welcome to ChatDPT</h1>
+                <p class="text-muted">
+                    A mental wellness journaling app. Log entries with a stress score (1–10), then view trends over time.
+                </p>
+
+                {% if user.is_authenticated %}
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-primary" href="{% url 'entry_new' %}">Write a new journal entry</a>
+                        <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">View dashboard</a>
+                    </div>
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'login' %}">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

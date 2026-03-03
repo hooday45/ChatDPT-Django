@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Entry | ChatDPT{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-1">Journal Entry</h1>
+        <div class="text-muted">{{ entry.created_at|date:"M d, Y • g:i A" }}</div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'entry_list' %}">Back</a>
+        <a class="btn btn-primary" href="{% url 'entry_edit' entry.pk %}">Edit</a>
+        <a class="btn btn-danger" href="{% url 'entry_delete' entry.pk %}">Delete</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge text-bg-secondary">Stress: {{ entry.stress }}</span>
+
+            {% if entry.predicted_stress %}
+                <span class="badge text-bg-info">Predicted: {{ entry.predicted_stress }}</span>
+            {% endif %}
+        </div>
+
+        <div style="white-space: pre-wrap;">{{ entry.text }}</div>
+    </div>
+</div>
+{% endblock %}
