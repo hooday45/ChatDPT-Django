@@ -15,17 +15,35 @@
     </div>
 </div>
 
-<div class="card shadow-sm">
+<div class="card shadow-sm mb-3">
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <span class="badge text-bg-secondary">Stress: {{ entry.stress }}</span>
 
-            {% if entry.predicted_stress %}
-                <span class="badge text-bg-info">Predicted: {{ entry.predicted_stress }}</span>
+            {% if entry.predicted_risk_level %}
+                <span class="badge text-bg-info">
+                    Predicted risk: {{ entry.predicted_risk_level|title }}
+                </span>
             {% endif %}
         </div>
 
         <div style="white-space: pre-wrap;">{{ entry.text }}</div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Wellness Details</h2>
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Sleep hours:</strong> {{ entry.sleep_hours|default:"—" }}</div>
+            <div class="col-md-4"><strong>Screen time:</strong> {{ entry.screen_time_hours|default:"—" }}</div>
+            <div class="col-md-4"><strong>Work/Study hours:</strong> {{ entry.work_study_hours|default:"—" }}</div>
+            <div class="col-md-4"><strong>Physical activity:</strong> {{ entry.physical_activity_min|default:"—" }}</div>
+            <div class="col-md-4"><strong>Meditation:</strong> {{ entry.meditation_min|default:"—" }}</div>
+            <div class="col-md-4"><strong>Caffeine:</strong> {{ entry.caffeine_mg|default:"—" }}</div>
+            <div class="col-md-4"><strong>Alcohol units:</strong> {{ entry.alcohol_units|default:"—" }}</div>
+            <div class="col-md-4"><strong>Sentiment score:</strong> {{ entry.sentiment_score|default:"—" }}</div>
+        </div>
     </div>
 </div>
 {% endblock %}
