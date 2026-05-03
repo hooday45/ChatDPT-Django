@@ -6,7 +6,7 @@ from django.db.models.functions import TruncDate
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.http import JsonResponse
-
+from .ml.predict import predict_risk_level
 from .forms import JournalEntryForm
 from .models import JournalEntry
 
@@ -45,7 +45,21 @@ def entry_new(request):
         if form.is_valid():
             entry = form.save(commit=False)
             entry.user = request.user
+
+            if entry.sentiment_score is None:
+                entry.sentiment_score = 0.0
+
             entry.save()
+
+            try:
+                prediction, feature_row = predict_risk_level(entry)
+                entry.predicted_risk_level = str(prediction).lower()
+                entry.ml_meta = {"features_used": feature_row}
+                entry.save(update_fields=["predicted_risk_level", "ml_meta"])
+            except Exception as e:
+                entry.ml_meta = {"prediction_error": str(e)}
+                entry.save(update_fields=["ml_meta"])
+
             return redirect("entry_list")
     else:
         form = JournalEntryForm()
