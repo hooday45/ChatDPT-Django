@@ -21,7 +21,13 @@
                             <div>
                                 <span class="badge text-bg-secondary">Stress: {{ e.stress }}</span>
                                 {% if e.predicted_risk_level %}
-                                <span class="badge text-bg-info">Risk: {{ e.predicted_risk_level|title }}</span>
+                                    {% if e.predicted_risk_level == "low" %}
+                                        <span class="badge text-bg-success">KNN Risk: Low</span>
+                                    {% elif e.predicted_risk_level == "medium" %}
+                                        <span class="badge text-bg-warning">KNN Risk: Medium</span>
+                                    {% elif e.predicted_risk_level == "high" %}
+                                        <span class="badge text-bg-danger">KNN Risk: High</span>
+                                    {% endif %}
                                 {% endif %}
                             </div>
                         </div>

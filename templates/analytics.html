@@ -7,6 +7,10 @@
     <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Back</a>
 </div>
 
+<p class="text-muted">
+Risk levels are estimated using a K-Nearest Neighbors (KNN) model based on stress and wellness factors.
+</p>
+
 <div class="row g-3">
     <div class="col-md-6">
         <div class="card shadow-sm">
@@ -26,6 +30,57 @@
         </div>
     </div>
 
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Weekly KNN risk level</div>
+                {% if weekly_risk.label %}
+                    <div class="display-6">{{ weekly_risk.label|title }}</div>
+                    <div class="small text-muted">
+                        Based on {{ weekly_risk.count }} classified entries
+                    </div>
+                {% else %}
+                    <div class="display-6">—</div>
+                    <div class="small text-muted">No classified entries this week</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Monthly KNN risk level</div>
+                {% if monthly_risk.label %}
+                    <div class="display-6">{{ monthly_risk.label|title }}</div>
+                    <div class="small text-muted">
+                        Based on {{ monthly_risk.count }} classified entries
+                    </div>
+                {% else %}
+                    <div class="display-6">—</div>
+                    <div class="small text-muted">No classified entries this month</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Overall KNN risk level</div>
+                {% if overall_risk.label %}
+                    <div class="display-6">{{ overall_risk.label|title }}</div>
+                    <div class="small text-muted">
+                        Based on {{ overall_risk.count }} classified entries
+                    </div>
+                {% else %}
+                    <div class="display-6">—</div>
+                    <div class="small text-muted">No classified entries yet</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
     <div class="col-12">
         <div class="card shadow-sm">
             <div class="card-body">
@@ -40,6 +95,15 @@
             <div class="card-body">
                 <h2 class="h5 mb-2">Stress distribution</h2>
                 <canvas id="distChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-2">KNN risk classification distribution</h2>
+                <canvas id="riskChart" height="120"></canvas>
             </div>
         </div>
     </div>
@@ -81,6 +145,24 @@
         });
     }
 
+    function loadRiskDistribution() {
+        new Chart(document.getElementById("riskChart"), {
+            type: "bar",
+            data: {
+                labels: {{ risk_distribution_labels|safe }},
+                datasets: [{
+                label: "Entries",
+                data: {{ risk_distribution_values|safe }}
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
     function loadCounts() {
         new Chart(document.getElementById("countChart"), {
             type: "bar",
@@ -94,6 +176,7 @@
 
     loadTrend();
     loadDistribution();
+    loadRiskDistribution();
     loadCounts();
 </script>
 {% endblock %}

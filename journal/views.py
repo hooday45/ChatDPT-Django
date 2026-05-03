@@ -84,13 +84,26 @@ def entry_edit(request, pk):
     if request.method == "POST":
         form = JournalEntryForm(request.POST, instance=entry)
         if form.is_valid():
-            form.save()
+            entry = form.save()
+
+            if entry.sentiment_score is None:
+                entry.sentiment_score = 0.0
+                entry.save(update_fields=["sentiment_score"])
+
+            try:
+                prediction, feature_row = predict_risk_level(entry)
+                entry.predicted_risk_level = str(prediction).lower()
+                entry.ml_meta = {"features_used": feature_row}
+                entry.save(update_fields=["predicted_risk_level", "ml_meta"])
+            except Exception as e:
+                entry.ml_meta = {"prediction_error": str(e)}
+                entry.save(update_fields=["ml_meta"])
+
             return redirect("entry_detail", pk=entry.pk)
     else:
         form = JournalEntryForm(instance=entry)
 
     return render(request, "journal/entry_edit.html", {"form": form, "entry": entry})
-
 
 @login_required
 def entry_delete(request, pk):
@@ -126,6 +139,20 @@ def stress_series(request):
 def analytics(request):
     qs = JournalEntry.objects.filter(user=request.user)
 
+    now = timezone.now()
+    week_qs = qs.filter(created_at__gte=now - timedelta(days=7))
+    month_qs = qs.filter(created_at__gte=now - timedelta(days=30))
+
+    weekly_risk = summarize_risk(week_qs)
+    monthly_risk = summarize_risk(month_qs)
+    overall_risk = summarize_risk(qs)
+
+    risk_distribution = {
+        "low": qs.filter(predicted_risk_level="low").count(),
+        "medium": qs.filter(predicted_risk_level="medium").count(),
+        "high": qs.filter(predicted_risk_level="high").count(),
+    }
+
     total_entries = qs.count()
     avg_all = qs.aggregate(a=Avg("stress"))["a"]
     avg_all = round(avg_all, 2) if avg_all is not None else None
@@ -158,5 +185,57 @@ def analytics(request):
         "per_day_labels": per_day_labels,
         "per_day_counts": per_day_counts,
         "per_day_avg": per_day_avg,
+        "weekly_risk": weekly_risk,
+        "monthly_risk": monthly_risk,
+        "overall_risk": overall_risk,
+        "risk_distribution_labels": list(risk_distribution.keys()),
+        "risk_distribution_values": list(risk_distribution.values()),
     }
     return render(request, "analytics.html", context)
+
+def risk_to_score(risk):
+    mapping = {
+        "low": 1,
+        "medium": 2,
+        "high": 3,
+    }
+    return mapping.get(risk)
+
+
+def score_to_risk(avg_score):
+    if avg_score is None:
+        return None
+    if avg_score < 1.5:
+        return "low"
+    elif avg_score < 2.5:
+        return "medium"
+    return "high"
+
+
+def summarize_risk(queryset):
+    risks = [
+        risk_to_score(entry.predicted_risk_level)
+        for entry in queryset
+        if entry.predicted_risk_level
+    ]
+
+    if not risks:
+        return {
+            "label": None,
+            "avg_score": None,
+            "count": 0,
+            "low": 0,
+            "medium": 0,
+            "high": 0,
+        }
+
+    avg_score = sum(risks) / len(risks)
+
+    return {
+        "label": score_to_risk(avg_score),
+        "avg_score": round(avg_score, 2),
+        "count": len(risks),
+        "low": queryset.filter(predicted_risk_level="low").count(),
+        "medium": queryset.filter(predicted_risk_level="medium").count(),
+        "high": queryset.filter(predicted_risk_level="high").count(),
+    }

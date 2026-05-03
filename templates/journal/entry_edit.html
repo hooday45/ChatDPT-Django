@@ -4,34 +4,70 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1 class="h4 m-0">Edit Entry</h1>
-            <a class="btn btn-outline-secondary" href="{% url 'entry_detail' entry.pk %}">Cancel</a>
-        </div>
-
         <div class="card shadow-sm">
             <div class="card-body">
+                <h1 class="h4 mb-3">Edit Journal Entry</h1>
+
                 <form method="post" class="vstack gap-3">
                     {% csrf_token %}
-                    {{ form.non_field_errors }}
 
                     <div>
-                        <label class="form-label">Entry</label>
+                        <label class="form-label">Journal Entry</label>
                         {{ form.text }}
-                        {% if form.text.errors %}
-                            <div class="text-danger small">{{ form.text.errors }}</div>
-                        {% endif %}
                     </div>
 
                     <div>
                         <label class="form-label">Stress level (1–10)</label>
                         {{ form.stress }}
-                        {% if form.stress.errors %}
-                            <div class="text-danger small">{{ form.stress.errors }}</div>
-                        {% endif %}
                     </div>
 
-                    <button class="btn btn-primary" type="submit">Save Changes</button>
+                    <hr>
+                    <h2 class="h5">Wellness Check</h2>
+                    <p class="text-muted small mb-0">
+                        These values help the app estimate your current wellness risk level.
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Sleep hours</label>
+                            {{ form.sleep_hours }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Screen time (hours)</label>
+                            {{ form.screen_time_hours }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Work/Study hours</label>
+                            {{ form.work_study_hours }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Physical activity (minutes)</label>
+                            {{ form.physical_activity_min }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Meditation (minutes)</label>
+                            {{ form.meditation_min }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Caffeine (mg)</label>
+                            {{ form.caffeine_mg }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Alcohol units</label>
+                            {{ form.alcohol_units }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-2">
+                        <button class="btn btn-primary" type="submit">Save Changes</button>
+                        <a class="btn btn-outline-secondary" href="{% url 'entry_detail' entry.pk %}">Cancel</a>
+                    </div>
                 </form>
             </div>
         </div>
